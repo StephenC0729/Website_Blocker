@@ -1,0 +1,232 @@
+{
+  "firestore": {
+    "users": {
+      "user123abc": {
+        "data": {
+          "settings": {
+            "_id": "user_settings",
+            "syncEnabled": true,
+            "unifiedModeEnabled": false,
+            "focusCategoryId": "work-focus",
+            "breakCategoryId": null,
+            "soundNotificationsEnabled": true,
+            "notificationVolume": 70,
+            "darkModeEnabled": false,
+            "updatedAt": "2024-01-15T10:30:00Z"
+          },
+          "categorySites": {
+            "_id": "category_sites",
+            "work-focus": {
+              "sites": ["facebook.com", "twitter.com", "instagram.com", "linkedin.com"],
+              "enabled": true
+            },
+            "study-mode": {
+              "sites": ["reddit.com", "youtube.com", "tiktok.com", "twitch.tv"],
+              "enabled": false
+            },
+            "social-media": {
+              "sites": ["snapchat.com", "discord.com", "telegram.org"],
+              "enabled": true
+            },
+            "entertainment": {
+              "sites": ["netflix.com", "hulu.com", "disney.com", "primevideo.com"],
+              "enabled": false
+            },
+            "updatedAt": "2024-01-15T10:30:00Z"
+          },
+          "categoryMetadata": {
+            "_id": "category_metadata",
+            "work-focus": {
+              "name": "Work Focus",
+              "description": "Block social media during work hours",
+              "icon": "💼",
+              "color": "#FF5722"
+            },
+            "study-mode": {
+              "name": "Study Mode",
+              "description": "Block entertainment sites while studying",
+              "icon": "📚",
+              "color": "#4CAF50"
+            },
+            "social-media": {
+              "name": "Social Media",
+              "description": "Block all social networking sites",
+              "icon": "📱",
+              "color": "#2196F3"
+            },
+            "entertainment": {
+              "name": "Entertainment",
+              "description": "Block streaming and gaming sites",
+              "icon": "🎬",
+              "color": "#9C27B0"
+            },
+            "updatedAt": "2024-01-15T10:30:00Z"
+          },
+          "analytics": {
+            "_id": "analytics_data",
+            "sessions": [
+              {
+                "id": "1705315800000-abc123",
+                "start": "2024-01-15T10:30:00Z",
+                "end": "2024-01-15T10:55:00Z",
+                "type": "pomodoro",
+                "plannedSec": 1500,
+                "actualSec": 1500,
+                "completed": true
+              },
+              {
+                "id": "1705317600000-def456",
+                "start": "2024-01-15T11:00:00Z",
+                "end": "2024-01-15T11:05:00Z",
+                "type": "short-break",
+                "plannedSec": 300,
+                "actualSec": 300,
+                "completed": true
+              },
+              {
+                "id": "1705318500000-ghi789",
+                "start": "2024-01-15T11:15:00Z",
+                "end": null,
+                "type": "pomodoro",
+                "plannedSec": 1500,
+                "actualSec": null,
+                "completed": false
+              }
+            ],
+            "byDay": {
+              "2024-01-15": {
+                "focusSeconds": 3600,
+                "sessionsStarted": 3,
+                "sessionsCompleted": 2,
+                "sitesBlocked": 15
+              },
+              "2024-01-14": {
+                "focusSeconds": 5400,
+                "sessionsStarted": 4,
+                "sessionsCompleted": 4,
+                "sitesBlocked": 23
+              },
+              "2024-01-13": {
+                "focusSeconds": 1800,
+                "sessionsStarted": 2,
+                "sessionsCompleted": 1,
+                "sitesBlocked": 8
+              }
+            },
+            "updatedAt": "2024-01-15T11:15:00Z"
+          }
+        }
+      },
+      "user456def": {
+        "data": {
+          "settings": {
+            "_id": "user_settings",
+            "syncEnabled": true,
+            "unifiedModeEnabled": true,
+            "focusCategoryId": "study-mode",
+            "breakCategoryId": "entertainment",
+            "soundNotificationsEnabled": false,
+            "notificationVolume": 50,
+            "darkModeEnabled": true,
+            "updatedAt": "2024-01-15T09:45:00Z"
+          },
+          "categorySites": {
+            "_id": "category_sites",
+            "study-mode": {
+              "sites": ["facebook.com", "instagram.com", "twitter.com", "snapchat.com"],
+              "enabled": true
+            },
+            "entertainment": {
+              "sites": ["youtube.com", "netflix.com", "twitch.tv"],
+              "enabled": false
+            },
+            "news": {
+              "sites": ["reddit.com", "news.ycombinator.com", "techcrunch.com"],
+              "enabled": true
+            },
+            "updatedAt": "2024-01-15T09:45:00Z"
+          },
+          "categoryMetadata": {
+            "_id": "category_metadata",
+            "study-mode": {
+              "name": "Deep Focus",
+              "description": "Maximum concentration mode",
+              "icon": "🎯",
+              "color": "#E91E63"
+            },
+            "entertainment": {
+              "name": "Break Time",
+              "description": "Allowed during breaks only",
+              "icon": "🎮",
+              "color": "#FF9800"
+            },
+            "news": {
+              "name": "News & Tech",
+              "description": "Block news and tech sites",
+              "icon": "📰",
+              "color": "#607D8B"
+            },
+            "updatedAt": "2024-01-15T09:45:00Z"
+          },
+          "analytics": {
+            "_id": "analytics_data",
+            "sessions": [
+              {
+                "id": "1705310400000-xyz789",
+                "start": "2024-01-15T09:00:00Z",
+                "end": "2024-01-15T09:25:00Z",
+                "type": "pomodoro",
+                "plannedSec": 1500,
+                "actualSec": 1500,
+                "completed": true
+              },
+              {
+                "id": "1705312200000-uvw123",
+                "start": "2024-01-15T09:30:00Z",
+                "end": "2024-01-15T10:00:00Z",
+                "type": "long-break",
+                "plannedSec": 1800,
+                "actualSec": 1800,
+                "completed": true
+              }
+            ],
+            "byDay": {
+              "2024-01-15": {
+                "focusSeconds": 1500,
+                "sessionsStarted": 2,
+                "sessionsCompleted": 2,
+                "sitesBlocked": 7
+              },
+              "2024-01-14": {
+                "focusSeconds": 7200,
+                "sessionsStarted": 6,
+                "sessionsCompleted": 5,
+                "sitesBlocked": 31
+              }
+            },
+            "updatedAt": "2024-01-15T10:00:00Z"
+          }
+        }
+      }
+    }
+  },
+  "_metadata": {
+    "description": "Firebase Firestore structure for Bolt Blocker extension",
+    "version": "1.0.0",
+    "collectionPath": "users/{uid}/data/{documentType}",
+    "documentTypes": [
+      "settings",
+      "categorySites", 
+      "categoryMetadata",
+      "analytics"
+    ],
+    "syncStrategy": "timestamp-based conflict resolution",
+    "notes": [
+      "Each user has their own data subcollection under users/{uid}/",
+      "All documents include updatedAt timestamp for sync resolution",
+      "Category IDs are consistent across categorySites and categoryMetadata",
+      "Analytics sessions array is limited to 1000 items",
+      "Daily analytics are pruned after 180 days"
+    ]
+  }
+}

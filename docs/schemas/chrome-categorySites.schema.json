@@ -1,0 +1,33 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "required": ["lastModified"],
+    "properties": {
+      "patternProperties": {
+        "^[a-zA-Z0-9_-]+$": {
+          "bsonType": "object",
+          "required": ["sites", "enabled"],
+          "properties": {
+            "sites": {
+              "bsonType": "array",
+              "items": {
+                "bsonType": "string",
+                "pattern": "^[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$",
+                "description": "Valid domain name"
+              },
+              "description": "Array of website domains in this category"
+            },
+            "enabled": {
+              "bsonType": "bool",
+              "description": "Whether this category is currently blocking sites"
+            }
+          }
+        }
+      },
+      "lastModified": {
+        "bsonType": "date",
+        "description": "Last modification timestamp for sync tracking"
+      }
+    }
+  }
+}

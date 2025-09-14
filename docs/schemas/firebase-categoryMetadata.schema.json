@@ -1,0 +1,44 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "required": ["_id", "updatedAt"],
+    "properties": {
+      "_id": {
+        "bsonType": "objectId"
+      },
+      "patternProperties": {
+        "^[a-zA-Z0-9_-]+$": {
+          "bsonType": "object",
+          "required": ["name", "description", "icon", "color"],
+          "properties": {
+            "name": {
+              "bsonType": "string",
+              "minLength": 1,
+              "maxLength": 50,
+              "description": "Human-readable category name"
+            },
+            "description": {
+              "bsonType": "string",
+              "maxLength": 200,
+              "description": "Category description for users"
+            },
+            "icon": {
+              "bsonType": "string",
+              "pattern": "^.{1,4}$",
+              "description": "Emoji or Unicode icon character"
+            },
+            "color": {
+              "bsonType": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "description": "Hex color code for category theming"
+            }
+          }
+        }
+      },
+      "updatedAt": {
+        "bsonType": "date",
+        "description": "Last modification timestamp for sync resolution"
+      }
+    }
+  }
+}

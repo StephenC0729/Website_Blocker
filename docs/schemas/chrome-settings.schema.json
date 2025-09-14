@@ -1,0 +1,47 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "required": [
+      "unifiedModeEnabled",
+      "focusCategoryId",
+      "soundNotificationsEnabled",
+      "notificationVolume"
+    ],
+    "properties": {
+      "unifiedModeEnabled": {
+        "bsonType": "bool",
+        "description": "Whether timer-blocking integration is active"
+      },
+      "focusCategoryId": {
+        "bsonType": "string",
+        "description": "Category ID to activate during focus sessions"
+      },
+      "breakCategoryId": {
+        "bsonType": ["string", "null"],
+        "description": "Optional category ID for break periods"
+      },
+      "soundNotificationsEnabled": {
+        "bsonType": "bool",
+        "description": "Whether audio notifications are enabled"
+      },
+      "notificationVolume": {
+        "bsonType": "int",
+        "minimum": 0,
+        "maximum": 100,
+        "description": "Notification volume percentage"
+      },
+      "darkModeEnabled": {
+        "bsonType": "bool",
+        "description": "Whether dark mode UI is enabled"
+      },
+      "syncEnabled": {
+        "bsonType": "bool",
+        "description": "Whether cloud synchronization is enabled"
+      },
+      "lastSyncTimestamp": {
+        "bsonType": ["date", "null"],
+        "description": "Timestamp of last successful sync"
+      }
+    }
+  }
+}
