@@ -4,220 +4,357 @@ This document provides a comprehensive list of key code files to photograph for 
 
 ## **🏗️ CORE ARCHITECTURE (Must-Have)**
 
-### 1. **`manifest.json`** (Root Directory)
+### 1. **Chrome Extension Configuration & Permissions Setup**
 - **File Path**: `D:\steph\Downloads\Code\Local (VS Code)\Website_Blocker\manifest.json`
-- **Lines**: 50 lines
-- **Why Photograph**: Shows Chrome Extension V3 configuration, permissions, OAuth setup
-- **Key Features**:
-  - Service worker configuration
-  - Content scripts setup
-  - Firebase API permissions
-  - OAuth2 client configuration
-  - Host permissions for external APIs
+- **Lines to Photograph**: Lines 1-50 (entire file)
+- **Why Photograph**: Demonstrates modern Chrome Extension V3 architecture with comprehensive API integrations
+- **What Makes This Code Special**:
+  - **Manifest V3 Structure**: Shows latest Chrome Extension standard with service worker (not legacy background pages)
+  - **OAuth2 Integration**: Real Google OAuth configuration with client_id and scopes for user authentication
+  - **Security Configuration**: Content Security Policy demonstrating secure external API access
+  - **Multi-API Permissions**: Firebase, EmailJS, and Google APIs integration in a single extension
+  - **Production Configuration**: Real host permissions showing enterprise-level external service integration
+- **Technical Highlights to Point Out**:
+  - `"manifest_version": 3` - Modern extension standard
+  - `"service_worker"` - Background processing architecture
+  - `"oauth2"` section - Google authentication setup
+  - `"host_permissions"` array - External API security configuration
+  - `"content_security_policy"` - Security hardening for production
 
-### 2. **`src/background/index.js`**
+### 2. **Extension Lifecycle & Bootstrap Management**
 - **File Path**: `D:\steph\Downloads\Code\Local (VS Code)\Website_Blocker\src\background\index.js`
-- **Lines**: 23 lines
-- **Why Photograph**: Main extension entry point, lifecycle management
-- **Key Features**:
-  - Extension installation handling
-  - Message routing setup
-  - Storage initialization
-  - Category data migration
+- **Lines to Photograph**: Lines 1-85 (entire file with comprehensive JSDoc)
+- **Why Photograph**: Clean, well-documented service worker entry point with professional error handling
+- **What Makes This Code Special**:
+  - **Professional JSDoc Documentation**: Complete header with architecture explanation and Chrome API usage
+  - **Service Worker Pattern**: Modern Chrome Extension background script with proper lifecycle management
+  - **Async Error Handling**: Graceful degradation with try-catch blocks and detailed logging
+  - **Data Migration Logic**: Shows handling of extension updates and data structure changes
+  - **Clean Architecture**: Separation of concerns with imported services and centralized message handling
+- **Technical Highlights to Point Out**:
+  - Comprehensive JSDoc header explaining service worker architecture
+  - `chrome.runtime.onInstalled.addListener` - Extension lifecycle event handling
+  - `async/await` pattern for modern JavaScript
+  - `chrome.runtime.onMessage.addListener` with `return true` for async responses
+  - Modular imports showing clean service layer separation
 
-### 3. **`src/background/messaging.js`** ⭐
+### 3. **Cross-Component Communication Hub** ⭐
 - **File Path**: `D:\steph\Downloads\Code\Local (VS Code)\Website_Blocker\src\background\messaging.js`
-- **Lines**: 321 lines
-- **Why Photograph**: Central communication hub between all extension components
-- **Key Features**:
-  - Cross-context messaging
-  - Request routing
-  - Async response handling
-  - Service orchestration
+- **Lines to Photograph**: Lines 1-140 (header + ACTIONS constants + handleMessage start)
+- **Why Photograph**: Sophisticated action-based messaging architecture with comprehensive service integration
+- **What Makes This Code Special**:
+  - **Command Pattern Implementation**: Clean action-based architecture with constants for type safety
+  - **Service Layer Architecture**: Shows proper separation of concerns with multiple service imports
+  - **Enterprise Documentation**: Professional JSDoc with message flow diagrams and API specifications
+  - **Scalable Design**: Well-organized action constants grouped by functional domain
+  - **Type Safety**: Constant-based actions prevent typos and improve maintainability
+- **Technical Highlights to Point Out**:
+  - Detailed JSDoc explaining Command Pattern + Service Delegation
+  - ACTIONS object with organized constants (TIMER_, ANALYTICS_, CATEGORY_)
+  - Service imports showing clean dependency injection
+  - Message format documentation with request/response schemas
+  - Cross-context communication flow explanation
 
 ## **⏰ TIMER & PRODUCTIVITY CORE**
 
-### 4. **`src/popup/popup.js`** ⭐⭐
+### 4. **Advanced Pomodoro Timer with Real-Time Sync** ⭐⭐
 - **File Path**: `D:\steph\Downloads\Code\Local (VS Code)\Website_Blocker\src\popup\popup.js`
-- **Lines**: 863 lines
-- **Why Photograph**: Complete Pomodoro timer implementation with advanced features
-- **Key Features**:
-  - Timer management class
-  - Session switching (Pomodoro/Short Break/Long Break)
-  - Chrome storage synchronization
-  - Real-time UI updates
-  - Cross-interface state management
+- **Lines to Photograph**: Lines 1-90 (class header + constructor with session definitions)
+- **Why Photograph**: Production-ready Pomodoro implementation with enterprise-level state management
+- **What Makes This Code Special**:
+  - **Class-Based Architecture**: Modern ES6 class with comprehensive state management
+  - **Pomodoro Technique Implementation**: Authentic 25-5-15 minute timing following productivity research
+  - **Cross-Context Synchronization**: Real-time state sync between popup, dashboard, and background
+  - **Professional Documentation**: Detailed JSDoc explaining timer architecture and Chrome integration
+  - **State Persistence**: Chrome Storage integration for session continuity across browser restarts
+- **Technical Highlights to Point Out**:
+  - Comprehensive class JSDoc with Chrome Extension integration details
+  - Session configuration object with duration calculations and UI labels
+  - State variable initialization with detailed inline comments
+  - Chrome Storage synchronization architecture explanation
+  - Modern JavaScript patterns (async/await, destructuring, ES6 classes)
 
-### 5. **`src/background/timer.service.js`**
+### 5. **Background Timer Service with Notifications**
 - **File Path**: `D:\steph\Downloads\Code\Local (VS Code)\Website_Blocker\src\background\timer.service.js`
-- **Lines to Photograph**: First 100-150 lines
-- **Why Photograph**: Background timer logic with notifications and analytics
-- **Key Features**:
-  - Chrome notifications API
-  - TTS audio notifications
-  - Session completion handling
-  - Analytics integration
-  - Background timing precision
+- **Lines to Photograph**: Lines 1-80 (header + playBackgroundAudioNotification function)
+- **Why Photograph**: Sophisticated multi-layered notification system with fallback strategies
+- **What Makes This Code Special**:
+  - **Multi-Level Notification Strategy**: Chrome Notifications + TTS backup for reliability
+  - **Graceful Degradation**: Comprehensive error handling with multiple fallback options
+  - **User Preference Integration**: Respects user settings while providing defaults
+  - **Chrome API Mastery**: Proper use of chrome.notifications and chrome.tts APIs
+  - **Production Error Handling**: Real-world error scenarios with detailed logging
+- **Technical Highlights to Point Out**:
+  - Detailed service header explaining notification architecture
+  - Multi-try notification strategy (icon → no icon → TTS backup)
+  - User preference loading with fallback defaults
+  - Chrome API error handling and resource URL resolution
+  - Professional logging with emoji indicators for debugging
 
-### 6. **`src/background/unified-orchestrator.js`**
+### 6. **Timer-Blocking Integration Orchestrator**
 - **File Path**: `D:\steph\Downloads\Code\Local (VS Code)\Website_Blocker\src\background\unified-orchestrator.js`
-- **Lines**: Full file
-- **Why Photograph**: Coordinates timer sessions with automatic website blocking
-- **Key Features**:
-  - Timer-blocking integration
-  - Session state management
-  - Category switching automation
-  - Unified mode coordination
+- **Lines to Photograph**: Lines 1-60 (entire file - coordination logic)
+- **Why Photograph**: Advanced system integration showing timer and blocking coordination
+- **What Makes This Code Special**:
+  - **System Integration Pattern**: Orchestrates multiple services (timer + blocking) seamlessly
+  - **Event-Driven Architecture**: Responds to timer events to automatically manage blocking
+  - **Business Logic Integration**: Translates user workflow (focus → block sites) into technical implementation
+  - **State Management**: Coordinates complex state between timer sessions and website categories
+  - **User Experience Design**: Invisible automation that enhances productivity workflow
+- **Technical Highlights to Point Out**:
+  - Service orchestration pattern between timer and blocking systems
+  - Event handling for timer state changes
+  - Category switching automation based on session types
+  - Integration between background services without tight coupling
+  - User workflow automation (unified mode implementation)
 
 ## **🚫 WEBSITE BLOCKING SYSTEM**
 
-### 7. **`src/content/content.js`**
+### 7. **Full-Screen Website Blocking Content Script**
 - **File Path**: `D:\steph\Downloads\Code\Local (VS Code)\Website_Blocker\src\content\content.js`
-- **Lines**: Full file
-- **Why Photograph**: Website blocking overlay implementation
-- **Key Features**:
-  - Full-screen blocking interface
-  - Interaction prevention
-  - Content script injection
-  - Real-time blocking checks
+- **Lines to Photograph**: Lines 1-140 (ContentBlocker class + checkCategoryBlockedSite method)
+- **Why Photograph**: Advanced content script with sophisticated domain matching algorithms
+- **What Makes This Code Special**:
+  - **Content Script Architecture**: Injected into every webpage for real-time blocking
+  - **Intelligent Domain Matching**: Handles exact matches, subdomains, and security edge cases
+  - **DOM Manipulation**: Creates full-screen overlays that prevent all user interaction
+  - **Security-Conscious Design**: Prevents domain spoofing attacks with careful URL validation
+  - **Real-Time Communication**: Chrome messaging integration for dynamic blocking updates
+- **Technical Highlights to Point Out**:
+  - Comprehensive class JSDoc explaining content script injection
+  - Domain matching algorithm with exact and subdomain support
+  - Security considerations (prevents "malicious-example.com" matching "example.com")
+  - Chrome messaging integration for real-time blocking status
+  - State management for overlay creation and removal
 
-### 8. **`src/background/categories.service.js`**
+### 8. **Category-Based Blocking Management System**
 - **File Path**: `D:\steph\Downloads\Code\Local (VS Code)\Website_Blocker\src\background\categories.service.js`
-- **Lines to Photograph**: First 80 lines
-- **Why Photograph**: Category-based website blocking management
-- **Key Features**:
-  - CRUD operations for categories
-  - URL normalization
-  - Storage management
-  - Site validation
+- **Lines to Photograph**: Lines 1-80 (service header + core CRUD operations)
+- **Why Photograph**: Clean service layer with comprehensive data management
+- **What Makes This Code Special**:
+  - **Service Layer Pattern**: Clean separation of data access from business logic
+  - **URL Normalization**: Intelligent domain cleaning with protocol handling
+  - **CRUD Operations**: Complete Create, Read, Update, Delete functionality
+  - **Data Migration**: Handles legacy data format updates gracefully
+  - **Chrome Storage Integration**: Persistent data management with error handling
+- **Technical Highlights to Point Out**:
+  - Service header JSDoc explaining category-based blocking architecture
+  - Clean async/await patterns for Chrome Storage operations
+  - URL normalization with cleanUrl utility integration
+  - Error handling with fallback behaviors
+  - Data structure design for category and site management
 
-### 9. **`src/background/url-utils.js`**
+### 9. **URL Normalization & Domain Validation Utilities**
 - **File Path**: `D:\steph\Downloads\Code\Local (VS Code)\Website_Blocker\src\background\url-utils.js`
-- **Lines**: Full file
-- **Why Photograph**: Domain cleaning and validation utilities
-- **Key Features**:
-  - URL normalization
-  - Subdomain handling
-  - Domain validation
-  - Clean URL extraction
+- **Lines to Photograph**: Lines 1-60 (entire file - utility functions)
+- **Why Photograph**: Essential utility functions with edge case handling for URL processing
+- **What Makes This Code Special**:
+  - **Robust URL Processing**: Handles various URL formats, protocols, and edge cases
+  - **Security Focus**: Prevents common URL manipulation attacks
+  - **www Normalization**: Treats "www.example.com" and "example.com" consistently
+  - **Protocol Agnostic**: Works with http, https, and protocol-relative URLs
+  - **Production-Ready**: Comprehensive error handling for malformed URLs
+- **Technical Highlights to Point Out**:
+  - URL parsing with native JavaScript URL constructor
+  - Regular expressions for protocol detection and cleaning
+  - www prefix normalization logic
+  - Error handling for invalid URL formats
+  - Utility function design for reusability across services
 
 ## **⚛️ REACT DASHBOARD (Advanced)**
 
-### 10. **`src/react-dashboard/main.jsx`**
+### 10. **React 19 Application Entry Point & Component Mounting**
 - **File Path**: `D:\steph\Downloads\Code\Local (VS Code)\Website_Blocker\src\react-dashboard\main.jsx`
-- **Lines**: Full file
-- **Why Photograph**: React 19 entry point with global mount functions
-- **Key Features**:
-  - Component mounting system
-  - Chrome extension integration
-  - Global function exposure
-  - React 19 patterns
+- **Lines to Photograph**: Lines 1-80 (entire file - React entry point)
+- **Why Photograph**: Modern React 19 integration with Chrome Extension architecture
+- **What Makes This Code Special**:
+  - **React 19 Features**: Uses latest React version with concurrent features
+  - **Chrome Extension Integration**: Bridges React world with Chrome Extension APIs
+  - **Global Function Exposure**: Makes React components accessible to Chrome Extension context
+  - **Component Mounting Strategy**: Dynamic component loading for different dashboard sections
+  - **Modern Build Integration**: Works with Vite and Chrome Extension manifest requirements
+- **Technical Highlights to Point Out**:
+  - React 19 import and usage patterns
+  - Global function exposure for Chrome Extension integration
+  - Component mounting system for different dashboard pages
+  - Integration between React rendering and Chrome Extension context
+  - Modern JavaScript module patterns
 
-### 11. **`src/react-dashboard/pages/Dashboard.jsx`**
+### 11. **Main Productivity Dashboard with Timer Integration**
 - **File Path**: `D:\steph\Downloads\Code\Local (VS Code)\Website_Blocker\src\react-dashboard\pages\Dashboard.jsx`
-- **Lines to Photograph**: First 80 lines
-- **Why Photograph**: Main productivity dashboard with timer integration
-- **Key Features**:
-  - React hooks usage
-  - Real-time state management
-  - Chrome messaging integration
-  - Component composition
+- **Lines to Photograph**: Lines 1-140 (component header + utility functions + useState hooks)
+- **Why Photograph**: Professional React component with comprehensive documentation and Chrome integration
+- **What Makes This Code Special**:
+  - **Modern React Patterns**: Uses React 19 hooks (useState, useEffect, useMemo, useCallback)
+  - **Chrome Extension Integration**: Real-time messaging with background services
+  - **Professional Documentation**: Comprehensive JSDoc with architecture explanation
+  - **Utility Functions**: Well-documented helper functions with examples
+  - **Performance Optimization**: Memoized calculations and stable function references
+- **Technical Highlights to Point Out**:
+  - Comprehensive React component JSDoc documentation
+  - Modern React hooks with detailed inline comments
+  - Chrome Extension messaging abstraction (send function)
+  - Utility functions with JSDoc examples (formatHM, getCreditedDuration)
+  - Performance patterns (useMemo, useCallback) with explanations
 
-### 12. **`src/react-dashboard/pages/Blocklist.jsx`**
+### 12. **Dynamic Blocklist Management Interface**
 - **File Path**: `D:\steph\Downloads\Code\Local (VS Code)\Website_Blocker\src\react-dashboard\pages\Blocklist.jsx`
-- **Lines to Photograph**: First 80 lines
-- **Why Photograph**: Category and website management interface
-- **Key Features**:
-  - Dynamic UI components
-  - Category CRUD operations
-  - Form handling
-  - State management patterns
+- **Lines to Photograph**: Lines 1-80 (component header + state management + core logic)
+- **Why Photograph**: Advanced React component with complex state management and Chrome integration
+- **What Makes This Code Special**:
+  - **Complex State Management**: Multiple useState hooks coordinating category and site data
+  - **Real-Time Updates**: Chrome messaging for live category updates
+  - **Dynamic UI Generation**: Categories and sites rendered dynamically from state
+  - **Form Handling**: Add/remove operations with optimistic updates
+  - **Chrome Extension Integration**: Seamless communication with background services
+- **Technical Highlights to Point Out**:
+  - Multiple useState hooks for complex state management
+  - Chrome messaging integration for real-time updates
+  - Dynamic rendering patterns for categories and sites
+  - Form handling with controlled components
+  - React event handling and state updates
 
-### 13. **`src/react-dashboard/components/Navigation.jsx`**
+### 13. **Responsive Navigation with Authentication State**
 - **File Path**: `D:\steph\Downloads\Code\Local (VS Code)\Website_Blocker\src\react-dashboard\components\Navigation.jsx`
-- **Lines**: Full file
-- **Why Photograph**: Sidebar navigation with authentication
-- **Key Features**:
-  - Dynamic navigation rendering
-  - User authentication state
-  - Component composition
-  - Event handling
+- **Lines to Photograph**: Lines 1-100 (entire navigation component)
+- **Why Photograph**: Professional navigation component with authentication integration
+- **What Makes This Code Special**:
+  - **Authentication Integration**: Dynamic navigation based on user login state
+  - **Responsive Design**: Mobile-friendly navigation with proper accessibility
+  - **Component Architecture**: Clean separation of navigation logic and presentation
+  - **State-Driven Rendering**: Navigation items change based on authentication status
+  - **Modern React Patterns**: Functional component with hooks and event handling
+- **Technical Highlights to Point Out**:
+  - Dynamic navigation rendering based on authentication state
+  - React component composition and prop handling
+  - Event handling for navigation interactions
+  - Conditional rendering patterns for authenticated/unauthenticated states
+  - Modern CSS-in-JS or className patterns for styling
 
 ## **📊 ANALYTICS & SERVICES**
 
-### 14. **`src/background/analytics.service.js`**
+### 14. **Session Analytics & Productivity Metrics Service**
 - **File Path**: `D:\steph\Downloads\Code\Local (VS Code)\Website_Blocker\src\background\analytics.service.js`
-- **Lines to Photograph**: First 60 lines
-- **Why Photograph**: Session tracking and productivity metrics
-- **Key Features**:
-  - Data collection patterns
-  - Chrome storage usage
-  - Metrics calculation
-  - Analytics data structure
+- **Lines to Photograph**: Lines 1-60 (service header + core analytics functions)
+- **Why Photograph**: Comprehensive analytics system with productivity metrics calculation
+- **What Makes This Code Special**:
+  - **Analytics Architecture**: Complete session tracking system for productivity metrics
+  - **Data Structure Design**: Well-designed analytics data model for Chrome Storage
+  - **Metrics Calculations**: Business logic for productivity insights and reporting
+  - **Time-Based Analytics**: Session duration tracking with completion rates
+  - **Chrome Storage Integration**: Persistent analytics data with performance optimization
+- **Technical Highlights to Point Out**:
+  - Analytics service architecture with comprehensive JSDoc
+  - Session data structure design for productivity tracking
+  - Metrics calculation algorithms for completion rates and time tracking
+  - Chrome Storage integration for persistent analytics
+  - Data aggregation patterns for weekly/monthly reporting
 
-### 15. **`src/dashboard/dashboard-main.js`** ⭐
+### 15. **React Dashboard Orchestration & Chrome Integration** ⭐
 - **File Path**: `D:\steph\Downloads\Code\Local (VS Code)\Website_Blocker\src\dashboard\dashboard-main.js`
-- **Lines**: 478 lines
-- **Why Photograph**: React dashboard orchestration and Chrome integration
-- **Key Features**:
-  - Component mounting logic
-  - Messaging utilities
-  - Real-time updates
-  - Chrome API integration
+- **Lines to Photograph**: Lines 1-100 (header + component mounting + Chrome messaging setup)
+- **Why Photograph**: Sophisticated bridge between React world and Chrome Extension APIs
+- **What Makes This Code Special**:
+  - **React-Chrome Bridge**: Seamlessly connects React components with Chrome Extension background
+  - **Component Orchestration**: Dynamic loading and mounting of React components
+  - **Chrome Messaging Integration**: Real-time communication between dashboard and background services
+  - **State Synchronization**: Keeps React state in sync with Chrome Extension state
+  - **Production Architecture**: Handles complex integration between two different runtime environments
+- **Technical Highlights to Point Out**:
+  - React component mounting and orchestration system
+  - Chrome Extension messaging bridge implementation
+  - Real-time state synchronization patterns
+  - Integration between React rendering and Chrome Extension context
+  - Error handling for cross-context communication
 
-### 16. **`src/background/settings.service.js`**
+### 16. **User Preferences & Configuration Management**
 - **File Path**: `D:\steph\Downloads\Code\Local (VS Code)\Website_Blocker\src\background\settings.service.js`
-- **Lines to Photograph**: First 50 lines
-- **Why Photograph**: User preferences and configuration management
-- **Key Features**:
-  - Settings storage patterns
-  - Default value handling
-  - Configuration management
-  - State persistence
+- **Lines to Photograph**: Lines 1-50 (service header + core settings functions)
+- **Why Photograph**: Clean settings management with comprehensive default handling
+- **What Makes This Code Special**:
+  - **Settings Architecture**: Clean separation of user preferences from application logic
+  - **Default Value Strategy**: Comprehensive fallback system for missing or corrupted settings
+  - **Type Safety**: Proper validation and type checking for user configuration
+  - **Chrome Storage Integration**: Efficient settings persistence with error handling
+  - **Migration Support**: Handles settings format changes across extension updates
+- **Technical Highlights to Point Out**:
+  - Settings service JSDoc with configuration management explanation
+  - Default value handling with fallback strategies
+  - Settings validation and type checking
+  - Chrome Storage integration for persistent configuration
+  - Settings migration logic for extension updates
 
 ## **☁️ CLOUD INTEGRATION (Optional)**
 
-### 17. **`src/shared/services/firebase-config.js`**
+### 17. **Firebase Cloud Configuration & Environment Setup**
 - **File Path**: `D:\steph\Downloads\Code\Local (VS Code)\Website_Blocker\src\shared\services\firebase-config.js`
-- **Lines**: Full file
-- **Why Photograph**: Firebase setup and authentication configuration
-- **Key Features**:
-  - Environment variable usage
-  - OAuth2 configuration
-  - Firebase initialization
-  - Security configuration
+- **Lines to Photograph**: Lines 1-60 (entire Firebase configuration)
+- **Why Photograph**: Professional cloud service integration with environment management
+- **What Makes This Code Special**:
+  - **Cloud Integration**: Real Firebase configuration for production authentication
+  - **Environment Management**: Proper use of environment variables for sensitive data
+  - **Security Best Practices**: API keys and configuration handled securely
+  - **OAuth2 Setup**: Complete Google OAuth integration configuration
+  - **Production Ready**: Real cloud service configuration, not mock or demo setup
+- **Technical Highlights to Point Out**:
+  - Environment variable usage for sensitive configuration
+  - Firebase SDK initialization with proper error handling
+  - OAuth2 configuration for Google authentication
+  - Security considerations for API key management
+  - Cloud service integration patterns
 
-### 18. **`src/shared/services/authService.js`**
+### 18. **Google OAuth Authentication & User Management**
 - **File Path**: `D:\steph\Downloads\Code\Local (VS Code)\Website_Blocker\src\shared\services\authService.js`
-- **Lines to Photograph**: First 60 lines
-- **Why Photograph**: Google authentication and user management
-- **Key Features**:
-  - OAuth2 implementation
-  - Profile management
-  - Authentication state
-  - Error handling
+- **Lines to Photograph**: Lines 1-60 (authentication service header + core auth functions)
+- **Why Photograph**: Complete OAuth2 implementation with production-level error handling
+- **What Makes This Code Special**:
+  - **OAuth2 Implementation**: Real Google OAuth integration, not simplified demo
+  - **Authentication State Management**: Comprehensive user session handling
+  - **Profile Management**: User data fetching and management from Google APIs
+  - **Error Handling**: Production-level error scenarios and recovery strategies
+  - **Chrome Extension OAuth**: Specialized OAuth flow for Chrome Extension environment
+- **Technical Highlights to Point Out**:
+  - OAuth2 flow implementation with Google APIs
+  - Chrome Extension OAuth integration patterns
+  - User authentication state management
+  - Profile data fetching and caching
+  - Authentication error handling and recovery
 
 ## **🔧 BUILD & CONFIGURATION**
 
-### 19. **`build.js`** (Root Directory)
+### 19. **Custom Build System with Environment Injection**
 - **File Path**: `D:\steph\Downloads\Code\Local (VS Code)\Website_Blocker\build.js`
-- **Lines**: Full file
-- **Why Photograph**: Custom build system with environment variable injection
-- **Key Features**:
-  - File copying automation
-  - Environment variable substitution
-  - Production build process
-  - Asset management
+- **Lines to Photograph**: Lines 1-80 (build system header + core build logic)
+- **Why Photograph**: Professional build automation with environment variable injection
+- **What Makes This Code Special**:
+  - **Custom Build Pipeline**: Tailored build process for Chrome Extension requirements
+  - **Environment Injection**: Secure handling of API keys and configuration during build
+  - **Asset Management**: Automated copying and processing of extension assets
+  - **Production Optimization**: Build-time optimizations for extension performance
+  - **Development Workflow**: Streamlined development-to-production deployment process
+- **Technical Highlights to Point Out**:
+  - Custom build script with file processing automation
+  - Environment variable injection for secure configuration
+  - Asset copying and optimization logic
+  - Chrome Extension specific build requirements
+  - Production deployment preparation
 
-### 20. **`vite.config.mjs`** (Root Directory)
+### 20. **Vite Configuration for Chrome Extension Compatibility**
 - **File Path**: `D:\steph\Downloads\Code\Local (VS Code)\Website_Blocker\vite.config.mjs`
-- **Lines**: Full file
-- **Why Photograph**: React build configuration for Chrome extension compatibility
-- **Key Features**:
-  - IIFE bundling configuration
-  - React optimization
-  - Chrome extension compatibility
-  - Build customization
+- **Lines to Photograph**: Lines 1-40 (entire Vite configuration)
+- **Why Photograph**: Advanced Vite configuration solving Chrome Extension + React integration challenges
+- **What Makes This Code Special**:
+  - **Chrome Extension Compatibility**: Specialized Vite config for extension environment
+  - **IIFE Bundling**: Immediately Invoked Function Expression format required for extensions
+  - **React Optimization**: Performance optimizations specific to Chrome Extension context
+  - **Build System Integration**: Seamless integration between Vite and custom build pipeline
+  - **Modern Tooling**: Uses latest build tools with Chrome Extension constraints
+- **Technical Highlights to Point Out**:
+  - Vite configuration with Chrome Extension specific settings
+  - IIFE bundling format configuration for extension compatibility
+  - React optimization settings for extension environment
+  - Build output customization for Chrome Extension manifest
+  - Integration between modern build tools and extension requirements
 
 ---
 

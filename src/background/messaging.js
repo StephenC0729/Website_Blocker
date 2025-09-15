@@ -1,63 +1,136 @@
-// Central messaging handler for browser extension background script
-// Coordinates communication between content scripts, popup, and dashboard with backend services
-import * as categoriesService from './categories.service.js';
-import * as timerService from './timer.service.js';
-import * as settingsService from './settings.service.js';
-import * as unifiedOrchestrator from './unified-orchestrator.js';
-import * as analyticsService from './analytics.service.js';
-import { sendContactEmail, checkRateLimit } from '../shared/services/emailService.js';
+/**
+ * Bolt Blocker Chrome Extension - Cross-Component Messaging System
+ *
+ * Central message routing hub that coordinates communication between all
+ * extension components (popup, dashboard, content scripts, background services).
+ * Implements a scalable action-based architecture with service delegation.
+ *
+ * Architecture Pattern: Command Pattern + Service Delegation
+ * - Actions define available operations as constants
+ * - Message router dispatches actions to appropriate services
+ * - Services handle business logic and return standardized responses
+ * - Async/await pattern ensures proper response handling
+ *
+ * Communication Flow:
+ * Component → chrome.runtime.sendMessage → handleMessage → Service → Response → Component
+ *
+ * Supported Components:
+ * - Popup: Timer controls, quick actions, site management
+ * - Dashboard: React interface with comprehensive management
+ * - Content Scripts: Website blocking overlays and detection
+ * - Background Services: Timer, analytics, categories, settings
+ *
+ * @author Bolt Blocker Development Team
+ * @version 1.0.0
+ */
 
-// Action constants for message routing - defines all supported message types
+// Service Layer Imports - Each service handles specific domain functionality
+import * as categoriesService from './categories.service.js';      // Website blocking categories
+import * as timerService from './timer.service.js';              // Pomodoro timer management
+import * as settingsService from './settings.service.js';        // User preferences & configuration
+import * as unifiedOrchestrator from './unified-orchestrator.js'; // Timer-blocking coordination
+import * as analyticsService from './analytics.service.js';      // Session tracking & metrics
+import { sendContactEmail, checkRateLimit } from '../shared/services/emailService.js'; // Contact functionality
+
+/**
+ * Action Constants - Defines all supported message types for type safety
+ *
+ * Organized by functional domain for maintainability. Each action constant
+ * maps to a specific service operation with predictable input/output.
+ *
+ * Naming Convention: DOMAIN_OPERATION (e.g., TIMER_START, CATEGORY_ADD)
+ * This provides clear action scoping and prevents naming conflicts.
+ */
 export const ACTIONS = {
-  // Category actions - manage grouped site blocking by categories
-  GET_CATEGORY_SITES: 'getCategorySites',
-  ADD_CATEGORY_SITE: 'addCategorySite',
-  REMOVE_CATEGORY_SITE: 'removeCategorySite',
-  TOGGLE_CATEGORY_BLOCKING: 'toggleCategoryBlocking',
-  DELETE_CATEGORY: 'deleteCategory',
-  SAVE_CATEGORY_METADATA: 'saveCategoryMetadata',
-  GET_CATEGORY_METADATA: 'getCategoryMetadata',
-  GET_ACTIVE_CATEGORY: 'getActiveCategory',
-  SET_ACTIVE_CATEGORY: 'setActiveCategory',
-  GET_ACTIVE_CATEGORY_SITES: 'getActiveCategorySites',
-  MIGRATE_CATEGORY_DATA: 'migrateCategoryData',
-  CATEGORIES_APPLY: 'categoriesApply',
-  CATEGORIES_RELEASE: 'categoriesRelease',
+  // ============================================================================
+  // CATEGORY MANAGEMENT ACTIONS
+  // Handle website blocking categories and site management
+  // ============================================================================
+  GET_CATEGORY_SITES: 'getCategorySites',          // Retrieve all categories with sites
+  ADD_CATEGORY_SITE: 'addCategorySite',            // Add website to category
+  REMOVE_CATEGORY_SITE: 'removeCategorySite',      // Remove website from category
+  TOGGLE_CATEGORY_BLOCKING: 'toggleCategoryBlocking', // Enable/disable category
+  DELETE_CATEGORY: 'deleteCategory',               // Delete entire category
+  SAVE_CATEGORY_METADATA: 'saveCategoryMetadata',  // Update category name/icon
+  GET_CATEGORY_METADATA: 'getCategoryMetadata',    // Get category display info
+  GET_ACTIVE_CATEGORY: 'getActiveCategory',        // Get currently active category
+  SET_ACTIVE_CATEGORY: 'setActiveCategory',        // Switch active category
+  GET_ACTIVE_CATEGORY_SITES: 'getActiveCategorySites', // Get sites in active category
+  MIGRATE_CATEGORY_DATA: 'migrateCategoryData',    // Migrate legacy data formats
+  CATEGORIES_APPLY: 'categoriesApply',             // Apply category blocking
+  CATEGORIES_RELEASE: 'categoriesRelease',         // Release category blocking
 
-  // Timer actions - handle focus/break session management
-  TIMER_STARTED: 'timerStarted',
-  TIMER_STOPPED: 'timerStopped',
-  TIMER_RESET: 'timerReset',
-  TIMER_COMPLETE: 'timerComplete',
-  SWITCH_SESSION: 'switchSession',
-  GET_TIMER_STATE: 'getTimerState',
-  FOCUS_START: 'focusStart',
-  FOCUS_STOP: 'focusStop',
+  // ============================================================================
+  // TIMER MANAGEMENT ACTIONS
+  // Handle Pomodoro timer operations and session management
+  // ============================================================================
+  TIMER_STARTED: 'timerStarted',                   // Start timer session
+  TIMER_STOPPED: 'timerStopped',                   // Pause/stop timer
+  TIMER_RESET: 'timerReset',                       // Reset timer to initial state
+  TIMER_COMPLETE: 'timerComplete',                 // Handle timer completion
+  SWITCH_SESSION: 'switchSession',                 // Change session type
+  GET_TIMER_STATE: 'getTimerState',               // Get current timer state
+  FOCUS_START: 'focusStart',                       // Start focus session
+  FOCUS_STOP: 'focusStop',                         // Stop focus session
 
-  // Analytics actions - session tracking and metrics
-  ANALYTICS_LOG_START: 'analyticsLogStart',
-  ANALYTICS_LOG_COMPLETE: 'analyticsLogComplete',
-  ANALYTICS_SITE_BLOCKED: 'analyticsSiteBlocked',
-  ANALYTICS_GET_METRICS: 'analyticsGetMetrics',
-  ANALYTICS_GET_WEEKLY: 'analyticsGetWeeklySeries',
-  ANALYTICS_GET_HISTORY: 'analyticsGetHistory',
-  ANALYTICS_DELETE_SESSION: 'analyticsDeleteSession',
-  ANALYTICS_UPDATE_SESSION: 'analyticsUpdateSession',
+  // ============================================================================
+  // ANALYTICS & TRACKING ACTIONS
+  // Handle session tracking, productivity metrics, and historical data
+  // ============================================================================
+  ANALYTICS_LOG_START: 'analyticsLogStart',        // Log session start
+  ANALYTICS_LOG_COMPLETE: 'analyticsLogComplete',  // Log session completion
+  ANALYTICS_SITE_BLOCKED: 'analyticsSiteBlocked',  // Track blocked site visits
+  ANALYTICS_GET_METRICS: 'analyticsGetMetrics',    // Get productivity metrics
+  ANALYTICS_GET_WEEKLY: 'analyticsGetWeeklySeries', // Get weekly productivity data
+  ANALYTICS_GET_HISTORY: 'analyticsGetHistory',    // Get session history
+  ANALYTICS_DELETE_SESSION: 'analyticsDeleteSession', // Delete session record
+  ANALYTICS_UPDATE_SESSION: 'analyticsUpdateSession', // Update session data
 
-  // Dev/Test actions removed
+  // ============================================================================
+  // SETTINGS & CONFIGURATION ACTIONS
+  // Handle user preferences, unified mode, and extension settings
+  // ============================================================================
+  GET_UNIFIED_MODE: 'getUnifiedMode',              // Get unified mode status
+  SET_UNIFIED_MODE: 'setUnifiedMode',              // Enable/disable unified mode
+  GET_SETTINGS: 'getSettings',                     // Get all user settings
+  SET_SETTINGS: 'setSettings',                     // Update user settings
 
-  // Settings actions - unified mode configuration
-  GET_UNIFIED_MODE: 'getUnifiedMode',
-  SET_UNIFIED_MODE: 'setUnifiedMode',
-  GET_SETTINGS: 'getSettings',
-  SET_SETTINGS: 'setSettings',
-
-  // Contact/support actions
-  CONTACT_SEND_EMAIL: 'contactSendEmail',
+  // ============================================================================
+  // COMMUNICATION & SUPPORT ACTIONS
+  // Handle user feedback and support communications
+  // ============================================================================
+  CONTACT_SEND_EMAIL: 'contactSendEmail',          // Send contact form email
 };
 
 /**
- * Main message handler for browser extension runtime messages
+ * Main Message Handler for Chrome Extension Runtime Messages
+ *
+ * Central dispatcher that routes incoming messages to appropriate services
+ * based on action type. Implements standardized error handling and response
+ * formatting for consistent API behavior across all components.
+ *
+ * Message Format:
+ * ```javascript
+ * {
+ *   action: 'TIMER_START',           // Action constant from ACTIONS
+ *   ...additionalParams              // Action-specific parameters
+ * }
+ * ```
+ *
+ * Response Format:
+ * ```javascript
+ * {
+ *   success: true|false,             // Operation success status
+ *   data: any,                       // Response data (if successful)
+ *   error: string,                   // Error message (if failed)
+ *   timestamp: number                // Response timestamp
+ * }
+ * ```
+ *
+ * @param {Object} request - Message object with action and parameters
+ * @param {Object} sender - Chrome message sender information
+ * @param {Function} sendResponse - Callback for sending response
+ * @returns {Promise<void>} Resolves when message processing completes
  * Routes messages from content scripts, popup, and dashboard to appropriate services
  * @param {Object} request - Message object containing action and payload data
  * @param {Object} sender - Sender information (tab, frame, etc.)

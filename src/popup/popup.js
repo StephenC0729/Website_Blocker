@@ -1,29 +1,84 @@
 /**
- * PomodoroTimer Class
- * Manages the Pomodoro technique timer with three session types:
- * - Pomodoro (25min work sessions)
- * - Short Break (5min breaks)
- * - Long Break (15min breaks after 4 pomodoros)
+ * Bolt Blocker Chrome Extension - Popup Pomodoro Timer
+ *
+ * Advanced Pomodoro timer implementation with real-time Chrome Storage
+ * synchronization and cross-context state management. Provides the primary
+ * user interface for timer controls with seamless background integration.
+ *
+ * Key Features:
+ * - Classic Pomodoro Technique implementation (25-5-15 minute cycles)
+ * - Real-time synchronization with background service worker
+ * - Cross-interface state consistency (popup ↔ dashboard ↔ background)
+ * - Unified mode integration for automatic website blocking
+ * - Session progression with automatic break transitions
+ * - Persistent state across browser sessions and extension restarts
+ * - Precise timing with second-boundary alignment
+ *
+ * Architecture:
+ * - Popup serves as primary user control interface
+ * - Background script maintains authoritative timer state
+ * - Chrome Storage provides persistent state across contexts
+ * - Event-driven updates ensure UI consistency
+ *
+ * Chrome Extension Integration:
+ * - Communicates with background via chrome.runtime.sendMessage
+ * - Listens to storage changes for real-time state updates
+ * - Integrates with unified-orchestrator for blocking coordination
+ * - Syncs with analytics service for session tracking
+ *
+ * @class PomodoroTimer
+ * @author Bolt Blocker Development Team
+ * @version 1.0.0
  */
 class PomodoroTimer {
+  /**
+   * Initialize Pomodoro Timer with default configuration
+   *
+   * Sets up the timer with classic Pomodoro Technique timing and
+   * initializes state management for cross-context synchronization.
+   *
+   * Default Session Configuration:
+   * - Pomodoro: 25 minutes (focus work session)
+   * - Short Break: 5 minutes (between pomodoros)
+   * - Long Break: 15 minutes (after 4 completed pomodoros)
+   *
+   * State Management:
+   * - Local state for UI responsiveness
+   * - Background sync for authoritative timing
+   * - Chrome Storage for persistence
+   * - Event listeners for real-time updates
+   */
   constructor() {
-    // Session configurations with duration in seconds and display labels
+    // Session Type Definitions (Pomodoro Technique Standard)
     this.sessions = {
-      pomodoro: { duration: 25 * 60, label: 'Time to focus!' },
-      'short-break': { duration: 5 * 60, label: 'Time for a short break!' },
-      'long-break': { duration: 15 * 60, label: 'Time for a long break!' },
+      pomodoro: {
+        duration: 25 * 60,                    // 25 minutes in seconds
+        label: 'Time to focus!'               // UI display message
+      },
+      'short-break': {
+        duration: 5 * 60,                     // 5 minutes in seconds
+        label: 'Time for a short break!'      // UI display message
+      },
+      'long-break': {
+        duration: 15 * 60,                    // 15 minutes in seconds
+        label: 'Time for a long break!'       // UI display message
+      },
     };
 
-    // Timer state variables - will be synced with Chrome Storage
-    this.currentSession = 'pomodoro';
-    this.timeLeft = this.sessions[this.currentSession].duration;
-    this.totalTime = this.sessions[this.currentSession].duration;
-    this.isRunning = false;
-    this.sessionCount = 1;
-    this.pomodoroCount = 0;
-    this.intervalId = null;
-    this._alignTimeout = null;
-    // Initialize the timer interface
+    // Timer State Variables
+    // NOTE: These serve as local cache - background script has authoritative state
+    this.currentSession = 'pomodoro';         // Current session type
+    this.timeLeft = this.sessions[this.currentSession].duration;  // Remaining seconds
+    this.totalTime = this.sessions[this.currentSession].duration; // Total session duration
+    this.isRunning = false;                   // Timer active state
+    this.sessionCount = 1;                    // Current session number
+    this.pomodoroCount = 0;                   // Completed pomodoros today
+
+    // Timing Infrastructure
+    this.intervalId = null;                   // setInterval reference for UI updates
+    this._alignTimeout = null;                // setTimeout for second-boundary alignment
+
+    // Initialize timer interface and sync with background
     this.init();
   }
 

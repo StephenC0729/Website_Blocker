@@ -1,26 +1,82 @@
+/**
+ * Bolt Blocker Chrome Extension - Timer Service
+ *
+ * Comprehensive Pomodoro timer implementation with background processing,
+ * multi-context synchronization, and integrated notification system.
+ * Manages timer state, session progression, and coordinates with website
+ * blocking through the unified orchestrator.
+ *
+ * Key Features:
+ * - Precise background timing with Chrome Storage sync
+ * - Multi-level notification system (Chrome API + TTS backup)
+ * - Session progression with automatic break management
+ * - Analytics integration for productivity tracking
+ * - Cross-context state synchronization
+ * - Unified mode integration for automatic blocking
+ *
+ * Timer Architecture:
+ * - Background script maintains authoritative timer state
+ * - Popup and dashboard sync with background every second
+ * - Storage persists state across browser sessions
+ * - Notifications use Chrome API with TTS fallback
+ *
+ * @author Bolt Blocker Development Team
+ * @version 1.0.0
+ */
+
 import { get, set } from './storage.js';
 import * as unifiedOrchestrator from './unified-orchestrator.js';
 import * as analyticsService from './analytics.service.js';
 
+/**
+ * Play Audio Notification for Timer Completion
+ *
+ * Implements a multi-layered notification system to ensure users hear
+ * timer completion alerts. Uses Chrome Notifications API as primary
+ * method with TTS (Text-to-Speech) as backup for reliability.
+ *
+ * Notification Strategy:
+ * 1. Check user preferences for notification enabled state
+ * 2. Attempt Chrome system notification with icon and sound
+ * 3. Fallback to Chrome notification without icon if needed
+ * 4. Use TTS audio backup for audible confirmation
+ * 5. Graceful degradation with comprehensive error handling
+ *
+ * @returns {Promise<void>} Resolves when notification attempts complete
+ * @throws {Error} Logs errors but doesn't throw to prevent timer disruption
+ *
+ * Chrome APIs Used:
+ * - chrome.notifications: System notifications with audio
+ * - chrome.tts: Text-to-speech for audio backup
+ * - chrome.runtime.getURL: Extension asset URL resolution
+ */
 async function playBackgroundAudioNotification() {
-  console.log('🔔 playBackgroundAudioNotification called - using Chrome Notifications API');
+  console.log('🔔 Attempting timer completion notification...');
+
   try {
-    // Get settings for enabled status
-    let enabled = true;
-    
+    // Load user notification preferences from storage
+    let notificationsEnabled = true;  // Default to enabled for better UX
+
     try {
       const result = await get(['settings']);
       const settings = result.settings || {};
-      if (typeof settings.soundNotificationsEnabled === 'boolean') enabled = settings.soundNotificationsEnabled;
-    } catch (e) {
-      console.warn('Could not load notification settings, using defaults');
+
+      // Check if user has explicitly disabled sound notifications
+      if (typeof settings.soundNotificationsEnabled === 'boolean') {
+        notificationsEnabled = settings.soundNotificationsEnabled;
+      }
+    } catch (error) {
+      console.warn('⚠️ Could not load notification settings, using defaults:', error);
+      // Continue with default (enabled) if settings can't be loaded
     }
-    
-    if (!enabled) {
-      console.log('🔇 Sound notifications disabled, skipping');
+
+    // Respect user's notification preference
+    if (!notificationsEnabled) {
+      console.log('🔇 Sound notifications disabled by user preference');
       return;
     }
-    console.log('🔔 Sound notifications enabled - showing system notification');
+
+    console.log('🔔 Sound notifications enabled - proceeding with notification');
 
     // Use Chrome Notifications API for reliable system sound
     try {

@@ -1,41 +1,136 @@
+/**
+ * Dashboard Component - Main Productivity Interface for Bolt Blocker
+ *
+ * Primary React component that provides an integrated timer interface with
+ * real-time synchronization to the Chrome Extension background service.
+ * Combines Pomodoro timer functionality with productivity analytics and
+ * session management.
+ *
+ * Component Features:
+ * - Real-time timer display with background sync
+ * - Session type switching (Pomodoro, Short Break, Long Break, Custom)
+ * - Recent session history with completion analytics
+ * - Chrome Extension messaging integration
+ * - Responsive design with modern React patterns
+ *
+ * Architecture:
+ * - Uses React 19 hooks for state management
+ * - Communicates with Chrome Extension via window.sendMessagePromise
+ * - Implements optimistic UI updates with background reconciliation
+ * - Memoized calculations for performance optimization
+ *
+ * @component
+ * @author Bolt Blocker Development Team
+ * @version 1.0.0
+ */
+
 import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
+  useCallback,    // Stable function references for performance
+  useEffect,      // Side effects and Chrome Extension integration
+  useMemo,        // Expensive calculations memoization
+  useRef,         // DOM references and interval management
+  useState,       // Component state management
 } from 'react';
 
+/**
+ * Chrome Extension Message Sender
+ *
+ * Abstraction layer for communicating with Chrome Extension background script.
+ * Provides fallback behavior for development/testing environments where
+ * Chrome Extension APIs may not be available.
+ *
+ * @param {Object} msg - Message object to send to background script
+ * @returns {Promise<Object>} Response from background script
+ *
+ * Message Flow:
+ * Dashboard → window.sendMessagePromise → Background Script → Services
+ */
 function send(msg) {
   if (
     typeof window !== 'undefined' &&
     typeof window.sendMessagePromise === 'function'
   ) {
+    // Use Chrome Extension messaging bridge injected by dashboard-main.js
     return window.sendMessagePromise(msg);
   }
+  // Fallback for development/testing environments
   return Promise.resolve({ success: true });
 }
 
+/**
+ * Format seconds into hours and minutes display
+ *
+ * Converts total seconds into human-readable time format.
+ * Used for displaying total focus time and session durations.
+ *
+ * @param {number} totalSeconds - Total seconds to format
+ * @returns {string} Formatted time string (e.g., "2h 30m")
+ *
+ * @example
+ * formatHM(9000) // Returns "2h 30m"
+ * formatHM(1800) // Returns "0h 30m"
+ */
 function formatHM(totalSeconds) {
   const s = Math.max(0, Math.floor(totalSeconds || 0));
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
+  const h = Math.floor(s / 3600);                    // Hours
+  const m = Math.floor((s % 3600) / 60);             // Remaining minutes
   return `${h}h ${m}m`;
 }
 
+/**
+ * Format seconds into short duration display
+ *
+ * Provides concise time formatting with automatic unit selection.
+ * Shows most significant time unit for better readability.
+ *
+ * @param {number} totalSeconds - Total seconds to format
+ * @returns {string} Formatted time string with appropriate unit
+ *
+ * @example
+ * formatDurationShort(3661) // Returns "1h 1m"
+ * formatDurationShort(90)   // Returns "1m"
+ * formatDurationShort(30)   // Returns "30s"
+ */
 function formatDurationShort(totalSeconds) {
   const s = Math.max(0, Math.floor(totalSeconds || 0));
   const h = Math.floor(s / 3600);
   const m = Math.floor((s % 3600) / 60);
+
+  // Show most significant unit for cleaner display
   if (h > 0) return `${h}h ${m}m`;
   if (m > 0) return `${m}m`;
   return `${s}s`;
 }
 
+/**
+ * Calculate credited session duration for analytics
+ *
+ * Determines the effective duration of a session for productivity metrics.
+ * Handles partial sessions by crediting the minimum of planned vs actual time.
+ *
+ * Business Logic:
+ * - If user completes full session: credit planned duration
+ * - If user stops early: credit actual duration
+ * - Prevents over-crediting for sessions that run long
+ *
+ * @param {Object} session - Session object with timing data
+ * @param {number} session.plannedSec - Planned session duration in seconds
+ * @param {number} session.actualSec - Actual session duration in seconds
+ * @returns {number} Credited duration in seconds for analytics
+ *
+ * @example
+ * getCreditedDuration({ plannedSec: 1500, actualSec: 1500 }) // 1500 (full session)
+ * getCreditedDuration({ plannedSec: 1500, actualSec: 800 })  // 800 (early stop)
+ * getCreditedDuration({ plannedSec: 1500, actualSec: 1600 }) // 1500 (no over-credit)
+ */
 function getCreditedDuration(session) {
   const planned = session.plannedSec || 0;
   const actual = session.actualSec || 0;
+
+  // If both values exist, credit the minimum (no over-crediting)
   if (planned > 0 && actual > 0) return Math.min(planned, actual);
+
+  // Fallback to available value
   return actual || planned || 0;
 }
 

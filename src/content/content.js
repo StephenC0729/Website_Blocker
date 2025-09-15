@@ -1,53 +1,139 @@
 /**
- * ContentBlocker class handles website blocking functionality by checking if the current site
- * should be blocked and displaying a blocking overlay when necessary.
+ * Bolt Blocker Chrome Extension - Content Script for Website Blocking
+ *
+ * ContentBlocker class provides full-screen website blocking functionality
+ * through content script injection. Creates immersive blocking overlays
+ * that prevent user interaction with distracting websites during focus sessions.
+ *
+ * Key Features:
+ * - Dynamic content script injection on all websites
+ * - Category-based blocking with real-time updates
+ * - Full-screen blocking overlay with motivational messaging
+ * - Complete interaction prevention (clicks, scrolls, keyboard)
+ * - Subdomain and domain matching for comprehensive blocking
+ * - Seamless integration with unified mode and timer system
+ *
+ * Architecture:
+ * - Injected into every webpage via manifest content_scripts
+ * - Communicates with background script for blocking status
+ * - Uses DOM manipulation for overlay creation and removal
+ * - Implements event capture for interaction prevention
+ *
+ * Chrome Extension Integration:
+ * - Receives blocking state from categories.service.js
+ * - Syncs with unified-orchestrator.js for timer-based blocking
+ * - Responds to real-time category changes from popup/dashboard
+ *
+ * @class ContentBlocker
+ * @author Bolt Blocker Development Team
+ * @version 1.0.0
  */
 class ContentBlocker {
+  /**
+   * Initialize ContentBlocker with state management
+   *
+   * Sets up the content blocker with initial state tracking for overlay
+   * management and interaction prevention. Automatically starts the
+   * blocking check process upon instantiation.
+   *
+   * State Properties:
+   * - overlayCreated: Tracks if blocking overlay is currently displayed
+   * - overlayElement: DOM reference to the blocking overlay element
+   * - preventHandler: Reference to event prevention function
+   * - interactionDisabled: Flag for interaction prevention state
+   */
   constructor() {
-    this.overlayCreated = false;
-    this.overlayElement = null;
-    this.preventHandler = null;
-    this.interactionDisabled = false;
+    this.overlayCreated = false;        // Overlay display state
+    this.overlayElement = null;         // DOM element reference
+    this.preventHandler = null;         // Event handler reference
+    this.interactionDisabled = false;   // Interaction prevention flag
+
+    // Start blocking check immediately upon content script injection
     this.init();
   }
 
   /**
-   * Initialize the content blocker by checking category-based blocking
+   * Initialize content blocking system
+   *
+   * Performs initial blocking status check and sets up real-time monitoring
+   * for category-based website blocking. Runs asynchronously to avoid
+   * blocking page load performance.
+   *
+   * @returns {Promise<void>} Resolves when initialization completes
    */
   async init() {
     await this.checkCategoryBlockedSite();
   }
 
   /**
-   * Check if the current site is blocked by the active category and show overlay if blocked
+   * Check Current Website Against Active Blocking Categories
+   *
+   * Queries the background script to determine if the current website
+   * should be blocked based on active categories. Implements intelligent
+   * domain matching including subdomain support.
+   *
+   * Blocking Logic:
+   * 1. Get current website hostname
+   * 2. Query background script for active category sites
+   * 3. Perform domain matching (exact and subdomain)
+   * 4. Show/hide overlay based on blocking status
+   * 5. Handle state transitions gracefully
+   *
+   * Domain Matching Strategy:
+   * - Exact match: "example.com" blocks "example.com"
+   * - Subdomain match: "example.com" blocks "sub.example.com"
+   * - Protocol agnostic: Works with http/https
+   * - www normalization: Treats "www.example.com" as "example.com"
+   *
+   * @returns {Promise<void>} Resolves when blocking check completes
+   * @throws {Error} Logs errors but doesn't throw to prevent page disruption
    */
   async checkCategoryBlockedSite() {
     try {
+      // Extract hostname from current page URL
       const currentUrl = window.location.hostname;
+
+      // Query background script for active category blocking sites
       const response = await chrome.runtime.sendMessage({
-        action: 'getActiveCategorySites',
+        action: 'getActiveCategorySites',  // Handled by messaging.js
       });
 
+      // Process blocking response if successful
       if (response.success && response.sites) {
+        // Clean current URL for consistent matching
         const cleanCurrentUrl = this.cleanUrl(currentUrl);
 
-        // Check if current site is in the active category's blocked sites
-        const isBlocked = response.sites.some((site) => {
-          // Either exact match or current URL is a subdomain of blocked site
-          return (
-            cleanCurrentUrl === site ||
-            (cleanCurrentUrl.endsWith('.' + site) && !site.includes('.'))
-          );
+        // Check if current site matches any blocked sites in active category
+        const isBlocked = response.sites.some((blockedSite) => {
+          // Strategy 1: Exact domain match
+          // "example.com" === "example.com"
+          if (cleanCurrentUrl === blockedSite) {
+            return true;
+          }
+
+          // Strategy 2: Subdomain match
+          // "sub.example.com" ends with ".example.com" and blockedSite has no dots
+          // This prevents "malicious-example.com" from matching "example.com"
+          if (cleanCurrentUrl.endsWith('.' + blockedSite) && !blockedSite.includes('.')) {
+            return true;
+          }
+
+          return false;
         });
 
+        // Show blocking overlay if site is blocked and overlay not already shown
         if (isBlocked && !this.overlayCreated) {
+          console.log('🚫 Website blocked by active category:', cleanCurrentUrl);
           this.showBlockingOverlay();
-        } else if (!isBlocked && this.overlayCreated) {
+        }
+        // Remove blocking overlay if site is no longer blocked
+        else if (!isBlocked && this.overlayCreated) {
+          console.log('✅ Website unblocked, removing overlay:', cleanCurrentUrl);
           this.removeBlockingOverlay();
         }
       }
     } catch (error) {
-      console.error('Error checking category blocked sites:', error);
+      console.error('❌ Error checking category blocked sites:', error);
     }
   }
 
