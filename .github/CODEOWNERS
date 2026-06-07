@@ -1,0 +1,18 @@
+# Global code owners
+* @StephenC0729
+
+# Security-sensitive files
+manifest.json @StephenC0729
+build.js @StephenC0729
+*.config.* @StephenC0729
+
+# GitHub configuration
+.github/ @StephenC0729
+
+# Testing framework
+tests/ @StephenC0729
+jest.config.js @StephenC0729
+
+# Documentation
+docs/ @StephenC0729
+*.md @StephenC0729

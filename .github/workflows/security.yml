@@ -1,0 +1,130 @@
+name: Security Scan
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    # Run security scan daily at 2 AM UTC
+    - cron: '0 2 * * *'
+
+jobs:
+  dependency-scan:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20.x'
+        cache: 'npm'
+        
+    - name: Install dependencies
+      run: npm ci
+      
+    - name: Run npm audit
+      run: |
+        echo "🔒 Running security audit..."
+        npm audit --audit-level=moderate || exit 1
+        
+    - name: Check for known vulnerabilities
+      uses: actions/dependency-review-action@v4
+      if: github.event_name == 'pull_request'
+      
+  code-scan:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Initialize CodeQL
+      uses: github/codeql-action/init@v3
+      with:
+        languages: javascript
+        
+    - name: Perform CodeQL Analysis
+      uses: github/codeql-action/analyze@v3
+      
+  secret-scan:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Scan for secrets
+      uses: trufflesecurity/trufflehog@main
+      with:
+        path: ./
+        base: main
+        head: HEAD
+        extra_args: --debug --only-verified
+        
+  security-policy:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Check security policy compliance
+      run: |
+        echo "🛡️ Checking security policy compliance..."
+        
+        # Check for sensitive files
+        if [ -f ".env" ]; then
+          echo "❌ .env file found in repository"
+          exit 1
+        fi
+        
+        # Check manifest for secure CSP
+        if ! grep -q "script-src 'self'" manifest.json 2>/dev/null; then
+          echo "⚠️ Warning: Consider reviewing Content Security Policy"
+        fi
+        
+        # Check for API keys in code
+        if grep -r "AIza\|sk_\|pk_" src/ --exclude-dir=node_modules 2>/dev/null; then
+          echo "❌ Potential API keys found in source code"
+          exit 1
+        fi
+        
+        echo "✅ Security policy compliance check passed"
+        
+  notify-security:
+    needs: [dependency-scan, code-scan, secret-scan, security-policy]
+    runs-on: ubuntu-latest
+    if: failure()
+    
+    steps:
+    - name: Security alert
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const issue = await github.rest.issues.create({
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            title: '🚨 Security Alert: Scan Failed',
+            body: `## Security Scan Failure
+            
+            One or more security scans have failed in commit ${context.sha}.
+            
+            **Failed Jobs:**
+            ${{ join(needs.*.result, ', ') }}
+            
+            **Action Required:**
+            1. Review the security scan results
+            2. Fix any identified vulnerabilities
+            3. Re-run the security checks
+            
+            **Workflow:** ${context.workflow}
+            **Run ID:** ${context.runId}
+            `,
+            labels: ['security', 'bug', 'high-priority']
+          });
+          
+          console.log('Security alert created:', issue.data.html_url);

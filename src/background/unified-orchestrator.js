@@ -9,7 +9,7 @@ import * as timerService from './timer.service.js';
 /**
  * Session state for unified mode
  */
-let sessionState = {
+const sessionState = {
     mode: 'independent',
     phase: 'idle',
     activeCategoryId: null,

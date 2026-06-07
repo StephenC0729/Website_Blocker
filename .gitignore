@@ -52,3 +52,37 @@ swark-output/
 
 # Build directory
 build/
+dist/
+
+# Testing
+coverage/
+*.lcov
+.nyc_output
+
+# Chrome extension
+*.crx
+*.pem
+*.zip
+
+# Package-lock (optional, some teams prefer to commit this)
+package-lock.json
+
+# Additional ignores recommended
+# build artifacts and reports
+react-dist/
+lcov-report/
+lcov.info
+
+# Generated test reports
+TEST_RESULTS_DETAILED.md
+REACT_DASHBOARD_TEST_STATUS.md
+
+# local caches
+.cache/
+
+# local IDE/workspace (already listed but ensure coverage)
+.vscode/
+.idea/
+
+# Ignore tests directory (untracked test code and generated test outputs)
+tests/

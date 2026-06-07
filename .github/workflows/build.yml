@@ -1,0 +1,129 @@
+name: Build and Deploy
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20.x'
+        cache: 'npm'
+        
+    - name: Install dependencies
+      run: npm ci
+      
+    - name: Run tests
+      run: npm test -- --coverage --watchAll=false
+      env:
+        CI: true
+        
+    - name: Build extension
+      run: npm run build:secure
+      env:
+        NODE_ENV: production
+        FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+        FIREBASE_AUTH_DOMAIN: ${{ secrets.FIREBASE_AUTH_DOMAIN }}
+        FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+        EMAILJS_SERVICE_ID: ${{ secrets.EMAILJS_SERVICE_ID }}
+        EMAILJS_TEMPLATE_ID: ${{ secrets.EMAILJS_TEMPLATE_ID }}
+        EMAILJS_PUBLIC_KEY: ${{ secrets.EMAILJS_PUBLIC_KEY }}
+        
+    - name: Validate extension package
+      run: |
+        echo "Validating Chrome Extension package..."
+        test -f dist/manifest.json
+        test -f dist/background/index.js
+        test -f dist/content/content.js
+        test -f dist/popup/popup.html
+        echo "All required files present ✅"
+        
+    - name: Create extension package
+      run: |
+        cd dist
+        zip -r ../bolt-blocker-${{ github.sha }}.zip .
+        cd ..
+        
+    - name: Upload extension artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: chrome-extension-package
+        path: bolt-blocker-${{ github.sha }}.zip
+        
+  deploy-staging:
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    
+    environment: staging
+    
+    steps:
+    - name: Download extension package
+      uses: actions/download-artifact@v4
+      with:
+        name: chrome-extension-package
+        
+    - name: Deploy to staging
+      run: |
+        echo "🚀 Deploying to staging environment..."
+        echo "Extension package ready for manual testing"
+        echo "Package: bolt-blocker-${{ github.sha }}.zip"
+        
+  deploy-production:
+    needs: [build, deploy-staging]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    
+    environment: production
+    
+    steps:
+    - name: Download extension package
+      uses: actions/download-artifact@v4
+      with:
+        name: chrome-extension-package
+        
+    - name: Deploy to Chrome Web Store
+      run: |
+        echo "🏪 Ready for Chrome Web Store deployment"
+        echo "Manual review required for Web Store publication"
+        echo "Package: bolt-blocker-${{ github.sha }}.zip"
+        
+    - name: Create GitHub Release
+      uses: actions/create-release@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        tag_name: ${{ github.ref }}
+        release_name: Bolt Blocker ${{ github.ref }}
+        body: |
+          ## Changes in this Release
+          - Automated build from main branch
+          - All tests passing ✅
+          - Coverage thresholds met ✅
+          
+          ## Installation
+          Download the extension package and load it in Chrome Developer Mode.
+          
+          ## Chrome Web Store
+          This release will be submitted to Chrome Web Store for review.
+        draft: false
+        prerelease: false
+        
+    - name: Upload release asset
+      uses: actions/upload-release-asset@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        upload_url: ${{ steps.create_release.outputs.upload_url }}
+        asset_path: ./bolt-blocker-${{ github.sha }}.zip
+        asset_name: bolt-blocker-${{ github.ref_name }}.zip
+        asset_content_type: application/zip
