@@ -82,7 +82,7 @@ jobs:
           echo "Extension built successfully"
 
       - name: Archive build artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: chrome-extension-${{ matrix.node-version }}
           path: dist/
